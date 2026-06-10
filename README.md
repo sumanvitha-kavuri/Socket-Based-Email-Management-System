@@ -1,88 +1,101 @@
+# Socket Based Email Management System
 
-
-# SimpleEmailServer
-
-A simple client-server based email simulation system built using **Java**, demonstrating **TCP/IP socket programming**, **Object-Oriented Programming (OOP)**, **Dependency Injection**, and **Database operations (SQLite)**. The project allows users to register, login, send emails, and optionally generate email bodies using a **Python ML model**.
+A client-server email communication platform built using **Java**, **TCP/IP Socket Programming**, **SQLite**, and **Python Machine Learning**. The application enables users to register, authenticate, send and receive messages, manage inbox and sent mail records, and generate email content using an AI-powered text generation module.
 
 ---
 
 ## Features
 
-* **Send and receive emails** using a TCP/IP-based custom protocol.
-* **User registration and login** stored in an SQLite database.
-* **Inbox and Sent email management** using database tables.
-* **Automatic email body generation** using a Python ML model based on subject keywords.
-* **Modular code structure** with OOP principles and dependency injection.
+* User registration and authentication.
+* Real-time email transmission using TCP/IP sockets.
+* Inbox and sent mail management.
+* Persistent data storage using SQLite.
+* AI-assisted email body generation based on subject keywords.
+* Modular architecture using Object-Oriented Programming principles.
+* Dependency Injection for improved maintainability and scalability.
+* Client-server communication through a custom socket-based protocol.
 
 ---
 
-## Technologies Used
+## Technology Stack
 
-| Technology               | Purpose                                              |
-| ------------------------ | ---------------------------------------------------- |
-| **Java**                 | Core programming language                            |
-| **TCP/IP Sockets**       | Network communication between client and server      |
-| **SQLite**               | Database to store user credentials and emails        |
-| **Python (ML)**          | Generates email body based on subject                |
-| **OOP Concepts**         | Encapsulation, modular design, class-based structure |
-| **Dependency Injection** | Decoupling email server from database instance       |
+| Technology           | Purpose                              |
+| -------------------- | ------------------------------------ |
+| Java                 | Core application development         |
+| TCP/IP Sockets       | Client-server communication          |
+| SQLite               | Data storage and management          |
+| Python               | Machine learning integration         |
+| Scikit-Learn         | Email content generation model       |
+| OOP                  | Modular and maintainable code design |
+| Dependency Injection | Loose coupling between components    |
 
 ---
 
 ## Project Structure
 
-```
-SimpleEmailServer/
+```text
+SmartMail/
 │
-├
-├── Main.java                 # Client CLI for registration, login, and sending emails
-│── SimpleEmailServer.java    # Handles sending emails via TCP socket and calls Python ML for email body
-│── User.java                 # User model
-│── Database.java             # SQLite DB handler
-│── DatabaseCopy.java         # Wrapper for Database with DI
-│── EmailReceiverServer.java  # TCP Server to receive emails and store them
+├── Main.java
+├── SmartMailServer.java
+├── EmailReceiverServer.java
+├── User.java
+├── Database.java
+├── DatabaseService.java
 │
-├── ml_models/                    # Python ML model for email body generation
+├── ml_models/
 │   ├── predict_email.py
+│   ├── train_email_model.py
 │   ├── email_vectorizer.pkl
-|   ├── train_email_model.py
 │   └── email_nn_model.pkl
 │
-├── users.db                      # SQLite database storing credentials & emails
-├── README.md                     # Project documentation
-└── ...
+├── users.db
+└── README.md
 ```
 
 ---
 
-## How It Works
+## System Workflow
 
-1. **Registration**
+### 1. User Registration
 
-   * User registers with name, email, and password.
-   * Credentials are stored in the SQLite database.
+* Users create accounts using their name, email address, and password.
+* Credentials are stored securely in the SQLite database.
 
-2. **Sending an Email**
+### 2. User Authentication
 
-   * Client collects `from`, `to`, `subject`, and optionally generates body using Python ML.
-   * If ML body is not available or user rejects it, client can enter a custom body.
-   * Sends data using a TCP socket to the server.
-   * Email is inserted into **Sent** table and delivered to the receiver.
+* Registered users can log in using their credentials.
+* Authentication is validated against database records.
 
-3. **Receiving an Email**
+### 3. Email Composition
 
-   * Server listens on port 5000.
-   * Accepts email data from client and stores it in the **Inbox** table of the database.
+* Users provide recipient information and subject details.
+* The integrated machine learning module can generate a suggested email body.
+* Users may edit or replace the generated content before sending.
 
-4. **Dependency Injection**
+### 4. Email Delivery
 
-   * `SimpleEmailServer` receives a `DatabaseCopy` instance via its constructor.
-   * Promotes loose coupling and easier testing.
+* The client transmits email data to the server through TCP sockets.
+* The server processes and stores the message in the database.
+* Sent emails are recorded in the sender's Sent Mail folder.
 
-5. **ML Email Body Generation**
+### 5. Email Reception
 
-   * Python script `ml_models/predict_email.py` uses a pre-trained model to generate a suggested email body based on subject keywords.
-   * User can accept or override the generated email body.
+* The server listens for incoming requests on a dedicated port.
+* Received emails are stored in the recipient's Inbox.
+
+---
+
+## Machine Learning Integration
+
+The application includes a Python-based machine learning model that assists users by generating email content based on subject keywords.
+
+### Capabilities
+
+* Subject-aware email generation
+* Automated draft suggestions
+* User approval before message delivery
+* Integration between Java and Python components
 
 ---
 
@@ -90,46 +103,75 @@ SimpleEmailServer/
 
 ### Prerequisites
 
-* Java JDK 8 or higher installed.
-* VS Code or any Java IDE.
-* SQLite (optional, to inspect the database).
-* Python 3.x with `scikit-learn` and `pickle` installed (for ML model).
+* Java JDK 8 or later
+* Python 3.x
+* SQLite
+* Scikit-Learn
+* Any Java IDE (VS Code, IntelliJ IDEA, Eclipse)
 
-### Compile Java Code
+### Compile the Application
 
 ```bash
 javac src/*.java
 ```
 
-### Run the Server
+### Start the Server
 
 ```bash
-java -cp <path> EmailReceiverServer
+java EmailReceiverServer
 ```
 
-### Run the Client (in a separate terminal)
+### Run the Client
 
 ```bash
-java -cp <path> Main
+java Main
 ```
 
 ---
 
-## Example Inbox Output (Database Query)
+## Sample Inbox Records
 
-Querying the **Inbox** table after sending an email:
+| Sender                                                      | Recipient                                               | Subject              | Delivery Status |
+| ----------------------------------------------------------- | ------------------------------------------------------- | -------------------- | --------------- |
+| [admin@smartmail.com](mailto:admin@smartmail.com)           | [user@smartmail.com](mailto:user@smartmail.com)         | Welcome to SmartMail | Delivered       |
+| [notifications@system.com](mailto:notifications@system.com) | [member@smartmail.com](mailto:member@smartmail.com)     | Account Verification | Delivered       |
+| [team@company.com](mailto:team@company.com)                 | [employee@smartmail.com](mailto:employee@smartmail.com) | Weekly Update        | Delivered       |
 
-| mail\_from | name  | subject   | message                     |
-| ---------- | ----- | --------- | --------------------------- |
-| Anjali     | Nidhi | Greetings | Hi, hope you're doing well! |
-| Anjali     | John  | Welcome   | Welcome to our platform!    |
+---
+
+## Key Learning Outcomes
+
+* TCP/IP Socket Programming
+* Client-Server Architecture
+* Database Design and Management
+* Object-Oriented Programming
+* Dependency Injection
+* Java-Python Integration
+* Machine Learning Integration
+* Software System Design
 
 ---
 
 ## Notes
 
-* This is a simulation and does not send real emails over the internet.
-* All data is stored in a local SQLite database.
-* Demonstrates **TCP/IP networking**, **OOP**, **Dependency Injection**, and **Python ML integration** for generating email bodies.
+* This project simulates email communication in a controlled environment.
+* Messages are stored locally using SQLite.
+* The system is designed for educational and learning purposes.
+* No external SMTP or public email services are used.
 
 ---
+
+## Future Enhancements
+
+* Web-based user interface.
+* Email encryption and security features.
+* Docker containerization.
+* Cloud deployment support.
+* Multi-client concurrent processing.
+* Advanced AI-powered email generation.
+
+---
+
+## Author
+
+Developed as a learning project to explore networking, databases, software architecture, and machine learning integration within a client-server application.
